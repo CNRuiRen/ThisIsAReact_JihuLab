@@ -10,10 +10,10 @@ const items = Array.from({ length: 4 }).map((_, index) => ({
   key: index + 1,
   label: `nav ${index + 1}`,
 }));
-const items1 = ['1', '2', '3'].map(key => ({
-  key,
-  label: `nav ${key}`,
-}));
+// const items1 = ['1', '2', '3'].map(key => ({
+//   key,
+//   label: `nav ${key}`,
+// }));
 const items2 = [UserOutlined, LaptopOutlined, NotificationOutlined].map((icon, index) => {
   const key = String(index + 1);
   return {
@@ -34,7 +34,7 @@ const items2 = [UserOutlined, LaptopOutlined, NotificationOutlined].map((icon, i
 const DeskTop = () => {
   const {
     token: { colorBgContainer, borderRadiusLG },
-  } = theme.useToken();
+  } = theme.useToken();455
   return (
     <Layout style={{ minHeight: '100vh' }}>
         <Header style={{ display: 'flex', alignItems: 'center' }} >

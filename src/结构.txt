@@ -1,0 +1,97 @@
+完整项目结构
+
+
+my-react-app/
+├── public/
+├── src/
+│   ├── components/
+│   │   ├── ui/
+│   │   │   ├── Button/
+│   │   │   ├── LoadingSpinner/
+│   │   │   └── ErrorBoundary/
+│   │   └── layout/
+│   │       ├── Header/
+│   │       ├── Footer/
+│   │       ├── Sidebar/
+│   │       └── Breadcrumb/
+│   ├── contexts/
+│   │   ├── AuthContext.tsx
+│   │   └── ThemeContext.tsx
+│   ├── hooks/
+│   │   ├── useAuth.ts
+│   │   └── useLocalStorage.ts
+│   ├── pages/
+│   │   ├── public/
+│   │   │   ├── Home/
+│   │   │   ├── Login/
+│   │   │   ├── Register/
+│   │   │   └── NotFound/
+│   │   ├── protected/
+│   │   │   ├── Dashboard/
+│   │   │   ├── Profile/
+│   │   │   └── Settings/
+│   │   └── admin/
+│   │       ├── AdminLayout/
+│   │       ├── UserManagement/
+│   │       ├── Analytics/
+│   │       └── SystemSettings/
+│   ├── layouts/
+│   │   ├── MainLayout/
+│   │   ├── AuthLayout/
+│   │   └── AdminLayout/
+│   ├── routes/
+│   │   ├── index.tsx
+│   │   ├── router.config.ts
+│   │   ├── ProtectedRoute.tsx
+│   │   ├── PublicRoute.tsx
+│   │   └── types.ts
+│   ├── utils/
+│   │   ├── auth.ts
+│   │   └── constants.ts
+│   ├── types/
+│   │   ├── auth.ts
+│   │   ├── routes.ts
+│   │   └── common.ts
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── vite-env.d.ts
+│   └── index.css
+├── tsconfig.json
+├── package.json
+└── vite.config.ts
+
+
+
+特性总结
+这个完整样例展示了：
+
+✅ 高级路由特性
+配置化路由：所有路由在配置文件中定义
+
+懒加载：使用React.lazy进行代码分割
+
+路由保护：基于角色的权限控制
+
+错误边界：优雅的错误处理
+
+加载状态：统一的加载指示器
+
+✅ 嵌套路由特性
+布局共享：MainLayout、AdminLayout等
+
+Outlet使用：在布局组件中使用<Outlet />
+
+相对路径：子路由路径相对于父路由
+
+多层嵌套：支持无限层级的路由嵌套
+
+✅ 其他最佳实践
+上下文管理：认证状态全局管理
+
+自定义Hooks：可复用的逻辑封装
+
+组件模块化：清晰的组件组织结构
+
+常量管理：统一的路由路径管理
+
+这个结构可以轻松扩展到大型企业级应用，具有良好的可维护性和可扩展性。

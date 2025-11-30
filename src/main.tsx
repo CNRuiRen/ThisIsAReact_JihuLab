@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-// import App from './App.tsx'
-import DeskTop from './DeskTop.tsx'
+import App from './App.tsx'
+// import DeskTop from './DeskTop.tsx'
 
 // createRoot(document.getElementById('root')!).render(
 //   <StrictMode>
@@ -23,7 +23,7 @@ if (!container) {
 const root = createRoot(container);
 root.render(
     <StrictMode>
-    {/* <App /> */}
-    <DeskTop />   
+    <App />
+    {/* <DeskTop />    */}
   </StrictMode>,
 )
