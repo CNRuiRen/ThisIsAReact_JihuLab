@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
-import './Settings.module.css';
+// import './Settings.module.css';
 
 const Settings = () => {
   const { user, logout } = useAuth();

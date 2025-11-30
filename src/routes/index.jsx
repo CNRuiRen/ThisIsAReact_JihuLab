@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { BrowserRouter as Router, useRoutes } from 'react-router-dom';
-import { routes as routesConfig } from './router.config';
+import { routes as routesConfig } from './router.config.jsx';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
 import LoadingSpinner from '../components/ui/LoadingSpinner';

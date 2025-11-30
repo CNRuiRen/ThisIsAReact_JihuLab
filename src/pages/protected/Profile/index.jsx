@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
-import './Profile.module.css';
+// import './Profile.module.css';
 
 const Profile = () => {
   const { user } = useAuth();

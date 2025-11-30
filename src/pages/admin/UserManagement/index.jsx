@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
-import './UserManagement.module.css';
+// import './UserManagement.module.css';
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);

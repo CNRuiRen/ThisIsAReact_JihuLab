@@ -3,11 +3,9 @@
 // import viteLogo from '/vite.svg'
 import { AuthProvider } from './contexts/AuthContext';
 import RouterConfig from './routes';
-import './App.css'
+// import './App.css'
 
   // const [count, setCount] = useState(0)
-
-  console.log('App component rendered'); // 调试信息
 
 function App() {
   return (
@@ -17,6 +15,9 @@ function App() {
       </div>
     </AuthProvider>
   );
+
+
+
 
       // {/* <div>
       //   <a href="https://vite.dev" target="_blank">
