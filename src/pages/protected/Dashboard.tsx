@@ -1,7 +1,9 @@
+
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
-const Dashboard = () => {
+const Dashboard: React.FC = () => {
   const { user } = useAuth();
 
   return (
@@ -15,6 +17,11 @@ const Dashboard = () => {
           {user?.role === 'admin' && (
             <Link to="/admin">管理后台</Link>
           )}
+        </div>
+        <div className="dashboard-card">
+          <h3>用户信息</h3>
+          <p>邮箱: {user?.email}</p>
+          <p>角色: {user?.role}</p>
         </div>
       </div>
     </div>
