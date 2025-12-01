@@ -3,10 +3,12 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { LANGUAGES } from '../../../locales/constants';
 // import './Settings.module.css';
+import { useNavigate } from 'react-router-dom'; // 添加导航
 
 const Settings = () => {
   const { user, logout } = useAuth();
   const { t, language, changeLanguage } = useTranslation();
+  const navigate = useNavigate(); // 使用 useNavigate
   const [settings, setSettings] = useState({
     notifications: true,
     theme: 'light',
@@ -22,6 +24,15 @@ const Settings = () => {
   const handleLogout = () => {
     if (window.confirm(t('common.confirm') + ' ' + t('navigation.logout') + '?')) {
       logout();
+
+      // 添加一点延迟确保状态已更新
+      setTimeout(() => {
+        // 跳转到登录页
+        navigate('/login', { replace: true });
+        
+        // 可选：强制刷新页面
+        // window.location.href = '/login';
+      }, 100);
     }
   };
 

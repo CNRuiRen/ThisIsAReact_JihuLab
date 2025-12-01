@@ -25,7 +25,7 @@ const SystemSettings = lazy(() => import('../pages/admin/SystemSettings'));
 export const routes = [
   // 公开路由 - 认证布局
   {
-    path: ROUTES.PUBLIC.HOME,
+    path: ROUTES.PUBLIC.HOME,   // 测试
     element: <Home />,
     isPublic: true,
   },

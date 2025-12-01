@@ -1,5 +1,6 @@
 export const ROUTES = {
   PUBLIC: {
+    DESK: '/home',
     HOME: '/',
     LOGIN: '/login',
     REGISTER: '/register',
@@ -19,6 +20,7 @@ export const ROUTES = {
 };
 
 export const routeTitles = {
+  [ROUTES.PUBLIC.DESK]: '首页（未登录）',
   [ROUTES.PUBLIC.HOME]: '首页',
   [ROUTES.PUBLIC.LOGIN]: '登录',
   [ROUTES.PUBLIC.REGISTER]: '注册',

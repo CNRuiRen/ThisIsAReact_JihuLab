@@ -44,3 +44,30 @@
 .App {
   min-height: 100vh;
 }
+
+
+
+/* @import '~antd/dist/reset.css'; */
+
+/* 自定义样式覆盖 */
+/* .ant-layout {
+  min-height: 100vh;
+}
+
+.ant-layout-header {
+  background: white;
+  padding: 0 24px;
+  height: 64px;
+  line-height: 64px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ant-layout-sider {
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.ant-layout-content {
+  padding: 24px;
+  background: #f0f2f5;
+  min-height: calc(100vh - 64px);
+} */
