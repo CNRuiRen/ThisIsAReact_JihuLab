@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { LANGUAGES } from '../../../locales/constants';
 // import './Settings.module.css';
 
 const Settings = () => {
   const { user, logout } = useAuth();
+  const { t, language, changeLanguage } = useTranslation();
   const [settings, setSettings] = useState({
     notifications: true,
     theme: 'light',
-    language: 'zh-CN'
   });
 
   const handleSettingChange = (key, value) => {
@@ -18,20 +20,25 @@ const Settings = () => {
   };
 
   const handleLogout = () => {
-    if (window.confirm('确定要退出登录吗？')) {
+    if (window.confirm(t('common.confirm') + ' ' + t('navigation.logout') + '?')) {
       logout();
     }
   };
 
+  const handleLanguageChange = (newLanguage) => {
+    changeLanguage(newLanguage);
+  };
+
   return (
     <div className="settings">
-      <h1>设置</h1>
+      <h1>{t('settings.title')}</h1>
       
       <div className="settings-sections">
         <div className="settings-section">
-          <h2>偏好设置</h2>
+          <h2>{t('settings.preferences')}</h2>
+          
           <div className="setting-item">
-            <label>消息通知</label>
+            <label>{t('settings.notifications')}</label>
             <div className="switch">
               <input
                 type="checkbox"
@@ -43,53 +50,56 @@ const Settings = () => {
           </div>
           
           <div className="setting-item">
-            <label>主题模式</label>
+            <label>{t('settings.theme')}</label>
             <select 
               value={settings.theme}
               onChange={(e) => handleSettingChange('theme', e.target.value)}
             >
-              <option value="light">浅色</option>
-              <option value="dark">深色</option>
-              <option value="auto">跟随系统</option>
+              <option value="light">{t('settings.light')}</option>
+              <option value="dark">{t('settings.dark')}</option>
+              <option value="auto">{t('settings.auto')}</option>
             </select>
           </div>
           
           <div className="setting-item">
-            <label>语言</label>
+            <label>{t('settings.language')}</label>
             <select 
-              value={settings.language}
-              onChange={(e) => handleSettingChange('language', e.target.value)}
+              value={language}
+              onChange={(e) => handleLanguageChange(e.target.value)}
             >
-              <option value="zh-CN">简体中文</option>
-              <option value="en-US">English</option>
+              <option value={LANGUAGES.ZH_CN}>简体中文</option>
+              <option value={LANGUAGES.EN_US}>English</option>
             </select>
           </div>
         </div>
 
         <div className="settings-section">
-          <h2>账户设置</h2>
+          <h2>{t('settings.account')}</h2>
+          
           <div className="setting-item">
-            <label>当前用户</label>
+            <label>{t('settings.currentUser')}</label>
             <span>{user?.name} ({user?.email})</span>
           </div>
+          
           <div className="setting-item">
-            <label>用户角色</label>
+            <label>{t('settings.userRole')}</label>
             <span className={`role-badge role-${user?.role}`}>
-              {user?.role}
+              {user?.role === 'admin' ? t('userManagement.admin') : t('userManagement.user')}
             </span>
           </div>
+          
           <div className="setting-item">
             <button className="logout-button" onClick={handleLogout}>
-              退出登录
+              {t('navigation.logout')}
             </button>
           </div>
         </div>
 
         <div className="settings-section">
-          <h2>关于</h2>
+          <h2>{t('settings.about')}</h2>
           <div className="about-info">
-            <p>这是一个演示 React 路由和认证系统的项目</p>
-            <p>版本: 1.0.0</p>
+            <p>React Router Multi-language Demo</p>
+            <p>{t('settings.version')}: 1.0.0</p>
           </div>
         </div>
       </div>

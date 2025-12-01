@@ -1,0 +1,102 @@
+export const enUS = {
+  common: {
+    loading: 'Loading...',
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    confirm: 'Confirm',
+    back: 'Back',
+    submit: 'Submit',
+    search: 'Search',
+    reset: 'Reset',
+  },
+  
+  navigation: {
+    home: 'Home',
+    dashboard: 'Dashboard',
+    profile: 'Profile',
+    settings: 'Settings',
+    logout: 'Logout',
+    login: 'Login',
+    register: 'Register',
+  },
+  
+  pageTitles: {
+    home: 'Home',
+    login: 'Login',
+    register: 'Register',
+    dashboard: 'Dashboard',
+    profile: 'Profile',
+    settings: 'Settings',
+    userManagement: 'User Management',
+    analytics: 'Analytics',
+    systemSettings: 'System Settings',
+    notFound: 'Page Not Found',
+  },
+  
+  login: {
+    title: 'Login',
+    email: 'Email',
+    password: 'Password',
+    rememberMe: 'Remember me',
+    forgotPassword: 'Forgot password?',
+    noAccount: 'Don\'t have an account?',
+    registerHere: 'Register here',
+    loginButton: 'Login',
+  },
+  
+  register: {
+    title: 'Register',
+    name: 'Name',
+    email: 'Email',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    registerButton: 'Register',
+    haveAccount: 'Already have an account?',
+    loginHere: 'Login here',
+  },
+  
+  dashboard: {
+    welcome: 'Welcome back, {name}!',
+    quickNav: 'Quick Navigation',
+    userInfo: 'User Information',
+    adminPanel: 'Admin Panel',
+  },
+  
+  userManagement: {
+    title: 'User Management',
+    id: 'ID',
+    name: 'Name',
+    email: 'Email',
+    role: 'Role',
+    createdAt: 'Created At',
+    actions: 'Actions',
+    admin: 'Admin',
+    user: 'User',
+  },
+  
+  settings: {
+    title: 'Settings',
+    preferences: 'Preferences',
+    account: 'Account Settings',
+    about: 'About',
+    notifications: 'Notifications',
+    theme: 'Theme',
+    language: 'Language',
+    light: 'Light',
+    dark: 'Dark',
+    auto: 'Auto',
+    currentUser: 'Current User',
+    userRole: 'User Role',
+    version: 'Version',
+  },
+  
+  errors: {
+    required: 'This field is required',
+    invalidEmail: 'Invalid email format',
+    passwordMismatch: 'Passwords do not match',
+    loginFailed: 'Login failed, please check email and password',
+    registerFailed: 'Registration failed',
+  },
+};

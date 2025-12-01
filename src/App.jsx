@@ -2,18 +2,21 @@
 // import reactLogo from './assets/react.svg'
 // import viteLogo from '/vite.svg'
 import { AuthProvider } from './contexts/AuthContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import RouterConfig from './routes';
-// import './App.css'
+import './App.css'
 
   // const [count, setCount] = useState(0)
 
 function App() {
   return (
-    <AuthProvider>
-      <div className="App">
-        <RouterConfig />
-      </div>
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <div className="App">
+          <RouterConfig />
+        </div>
+      </AuthProvider>
+    </LanguageProvider>
   );
 
 
