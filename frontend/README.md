@@ -1,6 +1,31 @@
 
+#  前端项目结构
 
-
+    frontend/
+    ├── src/
+    │   ├── api/           # API 请求封装
+    │   │   └── index.js
+    │   ├── components/    # 公共组件
+    │   │   ├── Layout/
+    │   │   ├── Header/
+    │   │   └── Footer/
+    │   ├── pages/         # 页面组件
+    │   │   ├── Home/
+    │   │   ├── Login/
+    │   │   ├── Dashboard/
+    │   │   └── User/
+    │   ├── store/         # Redux store
+    │   │   ├── slices/
+    │   │   └── index.js
+    │   ├── utils/         # 工具函数
+    │   ├── styles/        # 样式文件
+    │   ├── App.jsx
+    │   ├── main.jsx
+    │   └── index.css
+    ├── public/
+    ├── package.json
+    ├── vite.config.js
+    └── Dockerfile
 
 
 

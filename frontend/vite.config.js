@@ -9,4 +9,18 @@ export default defineConfig({
   //   // host: true, // 监听所有地址
   //   // open: true  // 自动打开浏览器
   // }
+  server: {
+    port: 3000,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        secure: false
+      }
+    }
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: true
+  }
 })
