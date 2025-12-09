@@ -1,4 +1,0 @@
-server:
-  port: 8090
-  # 或随机端口
-  # port: 0
