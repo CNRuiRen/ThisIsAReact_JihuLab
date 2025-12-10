@@ -65,7 +65,14 @@
     <!-- 依赖声明 -->
     <dependencyManagement>
         <dependencies>
-            <!-- 覆盖SpringFramework的依赖配置-->
+
+            <!--     &lt;!&ndash; 覆盖SpringFramework的依赖配置&ndash;&gt;-->
+            <!-- 注释原因：
+                    从日志可以看到：
+                    spring-beans-5.3.39.jar - 你强制指定的版本
+                    spring-boot-autoconfigure-2.5.15.jar - Spring Boot 2.5.15 自带的版本
+                    Spring Boot 2.5.15 应该使用 Spring 5.3.23，但你通过 BOM 强制指定了 5.3.39，导致版本不匹配。
+            -->
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-framework-bom</artifactId>
@@ -210,7 +217,7 @@
             <!-- 核心模块-->
             <dependency>
                 <groupId>com.ruiren</groupId>
-                <artifactId>tg-admin</artifactId>
+                <artifactId>tg-framework</artifactId>
                 <version>${ruiren.version}</version>
             </dependency>
 
