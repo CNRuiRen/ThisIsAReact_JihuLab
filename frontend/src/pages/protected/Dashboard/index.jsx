@@ -3,8 +3,9 @@ import { useAuth } from '../../../contexts/AuthContext';
 import './Dashboard.module.css';
 import React from 'react';
 import { LaptopOutlined, NotificationOutlined, UserOutlined } from '@ant-design/icons';
-import { Breadcrumb, Input, Layout, Menu, theme } from 'antd';
+import { Input, Layout, Menu, theme } from 'antd';
 import SearchInMenuHeader from '../../..//components/layout/Header/SearchInMenuHeader';
+import Breadcrumb from '../../../components/Breadcrumb';
 
 
 
@@ -48,10 +49,11 @@ const Dashboard = () => {
         /> */}
       </Header>
       <div style={{ padding: '0 48px' }}>
-        <Breadcrumb
+        <Breadcrumb />
+        {/* <Breadcrumb
           style={{ margin: '16px 0' }}
           items={[{ title: 'Home' }, { title: 'List' }, { title: 'App' }]}
-        />
+        /> */}
         <Layout
           style={{ padding: '24px 0', background: colorBgContainer, borderRadius: borderRadiusLG }}
         >

@@ -58,6 +58,7 @@ const Home = () => {
       <div style={{ marginTop: '2rem' }}>
         <Link to="/login" style={{ marginRight: '1rem' }}>登录</Link>
         <Link to="/register">注册</Link>
+        <Link to="/dashboard" style={{ marginLeft: '1rem' }}>仪表板</Link>
       </div>
     </div>
   );

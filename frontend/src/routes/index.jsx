@@ -5,6 +5,7 @@ import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
+import { BreadcrumbProvider } from '../contexts/BreadcrumbContext';
 
 // 递归渲染路由
 const renderRoutes = (routesConfig) => {
@@ -18,6 +19,8 @@ const renderRoutes = (routesConfig) => {
       isPublic = false,
       isProtected = false,
       requiredRoles = [],
+      breadcrumb,
+      title
     } = route;
 
     let routeElement = element;
@@ -65,9 +68,11 @@ const RouterConfig = () => {
   return (
     <Router>
       <ErrorBoundary>
-        <Suspense fallback={<LoadingSpinner />}>
-          <AppRoutes />
-        </Suspense>
+        <BreadcrumbProvider>
+          <Suspense fallback={<LoadingSpinner />}>
+            <AppRoutes />
+          </Suspense>
+        </BreadcrumbProvider>
       </ErrorBoundary>
     </Router>
   );

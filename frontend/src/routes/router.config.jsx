@@ -28,6 +28,8 @@ export const routes = [
     path: ROUTES.PUBLIC.HOME,   // 测试
     element: <Home />,
     isPublic: true,
+    title: '首页',
+    breadcrumb: '首页',
   },
   {
     path: ROUTES.PUBLIC.LOGIN,
@@ -35,6 +37,7 @@ export const routes = [
     layout: AuthLayout,
     isPublic: true,
     title: '登录',
+    breadcrumb: '登录',
   },
   {
     path: ROUTES.PUBLIC.REGISTER,
@@ -42,6 +45,7 @@ export const routes = [
     layout: AuthLayout,
     isPublic: true,
     title: '注册',
+    breadcrumb: '注册',
   },
 
   // 主应用嵌套路由 - 主布局
@@ -52,23 +56,27 @@ export const routes = [
     children: [
       {
         index: true,
-        element: <Dashboard />,
-        title: '仪表板',
+        element: <Home />,
+        title: '首页',
+        breadcrumb: '首页',
       },
       {
         path: 'dashboard',
         element: <Dashboard />,
         title: '仪表板',
+        breadcrumb: '仪表板',
       },
       {
         path: 'profile',
         element: <Profile />,
         title: '个人资料',
+        breadcrumb: '个人资料',
       },
       {
         path: 'settings',
         element: <Settings />,
         title: '设置',
+        breadcrumb: '设置',
       },
     ],
   },

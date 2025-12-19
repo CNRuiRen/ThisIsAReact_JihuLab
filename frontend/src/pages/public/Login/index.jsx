@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { UserOutlined } from '@ant-design/icons';
+import { Flex, Input } from 'antd';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 // import './Login.module.css';
@@ -49,7 +51,8 @@ const Login = () => {
         
         <div className="form-group">
           <label htmlFor="password">密码</label>
-          <input
+          <Input
+            // placeholder="default size"
             type="password"
             id="password"
             value={password}
