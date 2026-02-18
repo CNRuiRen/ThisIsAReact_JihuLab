@@ -17,18 +17,14 @@ install_deps:
   stage: install
   image: node:18-alpine
   script:
-    - cd frontend  # 进入frontend目录
+    - cd frontend
     - node --version
     - npm --version
-    
-    # 检查package-lock.json是否存在
     - |
       if [ ! -f package-lock.json ]; then
         echo "⚠️ package-lock.json not found in frontend/, creating one..."
         npm install --package-lock-only
       fi
-    
-    # 安装依赖
     - |
       echo "📦 Installing frontend dependencies..."
       if [ -f package-lock.json ]; then
@@ -40,12 +36,10 @@ install_deps:
       else
         npm install
       fi
-    
-    # 验证安装
     - echo "✅ Frontend dependencies installed"
   artifacts:
     paths:
-      - frontend/node_modules/  # 保存node_modules供后续阶段使用
+      - frontend/node_modules/
     expire_in: 1 hour
   only:
     - main
@@ -84,16 +78,22 @@ build_frontend:
   image: node:18-alpine
   script:
     - cd frontend
-    - npm run build  # 执行构建命令
-    
-    # 显示构建结果
-    - echo "✅ Build completed, checking output..."
-    - ls -la dist/ || ls -la build/ || echo "Check your build output directory"
+    - npm run build
+    - |
+      echo "✅ Build completed, checking output..."
+      if [ -d dist ]; then
+        echo "dist directory found"
+        ls -la dist/
+      elif [ -d build ]; then
+        echo "build directory found"
+        ls -la build/
+      else
+        echo "⚠️ No dist or build directory found"
+      fi
   artifacts:
     paths:
-      - frontend/dist/      # 如果是Vue/CRA默认输出
-      - frontend/build/     # 如果是React的默认输出
-      # 根据实际构建输出目录选择，可以同时保留两个路径
+      - frontend/dist/
+      - frontend/build/
     expire_in: 1 week
   needs: ["install_deps"]
   only:
@@ -112,31 +112,25 @@ deploy_staging:
     - chmod 700 ~/.ssh
     - ssh-keyscan $STAGING_SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
   script:
-    # 确定构建输出目录并部署
+    - cd frontend
     - |
-      if [ -d frontend/dist ]; then
-        BUILD_DIR="frontend/dist"
-      elif [ -d frontend/build ]; then
-        BUILD_DIR="frontend/build"
+      if [ -d dist ]; then
+        BUILD_DIR="dist"
+      elif [ -d build ]; then
+        BUILD_DIR="build"
       else
         echo "❌ Cannot find build directory"
         exit 1
       fi
-    
-    # 同步文件到服务器
     - rsync -avz --delete $BUILD_DIR/ user@$STAGING_SERVER_IP:/var/www/staging/
-    
-    # 可选：重启服务
-    # - ssh user@$STAGING_SERVER_IP "sudo systemctl reload nginx"
-    
-    echo "✅ Deployed to staging server"
+    - echo "✅ Deployed to staging server"
   environment:
     name: staging
     url: http://staging.yourdomain.com
   needs: ["build_frontend"]
   only:
     - develop
-  when: manual  # 可选手动触发
+  when: manual
 
 # 部署到生产环境
 deploy_production:
@@ -150,25 +144,22 @@ deploy_production:
     - chmod 700 ~/.ssh
     - ssh-keyscan $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
   script:
-    # 确定构建输出目录
+    - cd frontend
     - |
-      if [ -d frontend/dist ]; then
-        BUILD_DIR="frontend/dist"
-      elif [ -d frontend/build ]; then
-        BUILD_DIR="frontend/build"
+      if [ -d dist ]; then
+        BUILD_DIR="dist"
+      elif [ -d build ]; then
+        BUILD_DIR="build"
       else
         echo "❌ Cannot find build directory"
         exit 1
       fi
-    
-    # 同步文件到生产服务器
     - rsync -avz --delete $BUILD_DIR/ user@$PRODUCTION_SERVER_IP:/var/www/production/
-    
-    echo "✅ Deployed to production server"
+    - echo "✅ Deployed to production server"
   environment:
     name: production
     url: https://yourdomain.com
   needs: ["build_frontend"]
   only:
     - main
-  when: manual  # 生产环境建议手动触发
+  when: manual
