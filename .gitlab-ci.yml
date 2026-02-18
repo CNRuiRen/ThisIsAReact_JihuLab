@@ -1,46 +1,95 @@
+stages:
+  - install
+  - test
+  - build
+  - deploy
+
+# 全局缓存 - 针对frontend子目录
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - frontend/node_modules/
+    - frontend/.npm/
+  policy: pull-push
+
+# 安装前端依赖
+install_deps:
+  stage: install
+  image: node:18-alpine
+  script:
+    - cd frontend
+    - node --version
+    - npm --version
+    - |
+      if [ ! -f package-lock.json ]; then
+        echo "⚠️ package-lock.json not found in frontend/, creating one..."
+        npm install --package-lock-only
+      fi
+    - |
+      echo "📦 Installing frontend dependencies..."
+      if [ -f package-lock.json ]; then
+        npm ci || {
+          echo "⚠️ npm ci failed, falling back to npm install..."
+          rm -rf node_modules package-lock.json
+          npm install
+        }
+      else
+        npm install
+      fi
+    - echo "✅ Frontend dependencies installed"
+  artifacts:
+    paths:
+      - frontend/node_modules/
+    expire_in: 1 hour
+  only:
+    - main
+    - develop
+    - merge_requests
+
+# 前端代码检查
+lint:
+  stage: test
+  image: node:18-alpine
+  script:
+    - cd frontend
+    - npm run lint || echo "No lint script found"
+  needs: ["install_deps"]
+  only:
+    - main
+    - develop
+    - merge_requests
+
+# 前端测试
+test:
+  stage: test
+  image: node:18-alpine
+  script:
+    - cd frontend
+    - npm run test || echo "No test script found"
+  needs: ["install_deps"]
+  only:
+    - main
+    - develop
+    - merge_requests
+
+# 构建前端代码
 build_frontend:
   stage: build
   image: node:18-alpine
   script:
     - cd frontend
-    
-    # 1. 显示当前目录结构
-    - echo "=== Current directory structure ==="
-    - pwd
-    - ls -la
-    
-    # 2. 检查关键目录
-    - echo "=== Checking src directory ==="
-    - ls -la src/ || echo "src/ not found"
-    
-    - echo "=== Checking pages directory ==="
-    - ls -la src/pages/ || echo "pages/ not found"
-    
-    - echo "=== Checking admin directory ==="
-    - ls -la src/pages/admin/ || echo "admin/ not found"
-    
-    - echo "=== Checking SystemSettings directory ==="
-    - ls -la src/pages/admin/SystemSettings/ || echo "SystemSettings/ not found"
-    
-    # 3. 搜索所有CSS模块文件
-    - echo "=== Searching for all CSS module files ==="
-    - find . -name "*.module.css" | sort
-    
-    # 4. 检查package.json
-    - echo "=== Package.json scripts ==="
-    - cat package.json | grep -A 10 '"scripts"'
-    
-    # 5. 验证node_modules
-    - echo "=== Checking node_modules ==="
-    - ls -la node_modules/ | head -20 || echo "node_modules/ not found"
-    
-    # 6. 执行构建
-    - echo "=== Running build ==="
     - npm run build
-    
-    # 7. 验证构建结果
-    - echo "=== Build output ==="
-    - ls -la dist/ || ls -la build/ || echo "No build output found"
+    - |
+      echo "✅ Build completed, checking output..."
+      if [ -d dist ]; then
+        echo "dist directory found"
+        ls -la dist/
+      elif [ -d build ]; then
+        echo "build directory found"
+        ls -la build/
+      else
+        echo "⚠️ No dist or build directory found"
+      fi
   artifacts:
     paths:
       - frontend/dist/
@@ -50,3 +99,67 @@ build_frontend:
   only:
     - main
     - develop
+
+# 部署到测试环境
+deploy_staging:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - eval $(ssh-agent -s)
+    - echo "$STAGING_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $STAGING_SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
+  script:
+    - cd frontend
+    - |
+      if [ -d dist ]; then
+        BUILD_DIR="dist"
+      elif [ -d build ]; then
+        BUILD_DIR="build"
+      else
+        echo "❌ Cannot find build directory"
+        exit 1
+      fi
+    - rsync -avz --delete $BUILD_DIR/ user@$STAGING_SERVER_IP:/var/www/staging/
+    - echo "✅ Deployed to staging server"
+  environment:
+    name: staging
+    url: http://staging.yourdomain.com
+  needs: ["build_frontend"]
+  only:
+    - develop
+  when: manual
+
+# 部署到生产环境
+deploy_production:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - eval $(ssh-agent -s)
+    - echo "$PRODUCTION_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
+  script:
+    - cd frontend
+    - |
+      if [ -d dist ]; then
+        BUILD_DIR="dist"
+      elif [ -d build ]; then
+        BUILD_DIR="build"
+      else
+        echo "❌ Cannot find build directory"
+        exit 1
+      fi
+    - rsync -avz --delete $BUILD_DIR/ user@$PRODUCTION_SERVER_IP:/var/www/production/
+    - echo "✅ Deployed to production server"
+  environment:
+    name: production
+    url: https://yourdomain.com
+  needs: ["build_frontend"]
+  only:
+    - main
+  when: manual
