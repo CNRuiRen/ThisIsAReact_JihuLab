@@ -1,53 +1,105 @@
-# This file is a template, and might need editing before it works on your project.
-# To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
-# This specific template is located at:
-# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/npm.gitlab-ci.yml
+# 定义流水线阶段
+stages:
+  - install
+  - test
+  - build
+  - deploy
 
-publish:
-  image: node:latest
-  stage: deploy
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^v\d+\.\d+\.\d+.*$/
-      changes:
-        - package.json
+# 全局缓存配置 - 加速后续构建
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - .npm/
+
+# 安装依赖阶段
+install_deps:
+  stage: install
+  image: node:18-alpine  # 使用轻量级Node镜像
   script:
-    # If no .npmrc is included in the repo, generate a temporary one that is configured to publish to GitLab's NPM registry
-    - |
-      if [[ ! -f .npmrc ]]; then
-        echo 'No .npmrc found! Creating one now. Please review the following link for more information: https://docs.gitlab.com/ee/user/packages/npm_registry/#with-the-npmrc-file'
-        {
-          echo "@${CI_PROJECT_ROOT_NAMESPACE}:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
-          echo "${CI_API_V4_URL#http*:}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=\${CI_JOB_TOKEN}"
-        } >> .npmrc
-      fi
-    - echo "Created the following .npmrc:"; cat .npmrc
+    - npm ci --cache .npm --prefer-offline  # 更快的依赖安装
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour  # 临时保存供后续阶段使用
+  only:
+    - main
+    - develop
+    - merge_requests
 
-    # Extract a few values from package.json
-    - NPM_PACKAGE_NAME=$(node -p "require('./package.json').name")
-    - NPM_PACKAGE_VERSION=$(node -p "require('./package.json').version")
+# 代码规范检查
+lint:
+  stage: test
+  image: node:18-alpine
+  script:
+    - npm run lint  # 如果项目有lint脚本
+  only:
+    - main
+    - develop
+    - merge_requests
 
-    # Validate that the package name is properly scoped to the project's root namespace.
-    # For more information, see https://docs.gitlab.com/ee/user/packages/npm_registry/#package-naming-convention
-    - |
-      if [[ ! $NPM_PACKAGE_NAME =~ ^@$CI_PROJECT_ROOT_NAMESPACE/ ]]; then
-        echo "Invalid package scope! Packages must be scoped in the root namespace of the project, e.g. \"@${CI_PROJECT_ROOT_NAMESPACE}/${CI_PROJECT_NAME}\""
-        echo 'For more information, see https://docs.gitlab.com/ee/user/packages/npm_registry/#package-naming-convention'
-        exit 1
-      fi
+# 单元测试
+unit_test:
+  stage: test
+  image: node:18-alpine
+  script:
+    - npm run test  # 如果项目有测试脚本
+  only:
+    - main
+    - develop
+    - merge_requests
 
-    # Compare the version in package.json to all published versions.
-    # If the package.json version has not yet been published, run `npm publish`.
-    # If $SIGSTORE_ID_TOKEN is set this template will generate a provenance
-    # document. For more information refer to the documentation: https://docs.gitlab.com/ee/ci/yaml/signing_examples/
-    - |
-      if [[ "$(npm view ${NPM_PACKAGE_NAME} versions)" != *"'${NPM_PACKAGE_VERSION}'"* ]]; then
-        if [[ -n "${SIGSTORE_ID_TOKEN}" ]]; then
-          npm publish --provenance
-        else
-          npm publish
-        fi
-        echo "Successfully published version ${NPM_PACKAGE_VERSION} of ${NPM_PACKAGE_NAME} to GitLab's NPM registry: ${CI_PROJECT_URL}/-/packages"
-      else
-        echo "Version ${NPM_PACKAGE_VERSION} of ${NPM_PACKAGE_NAME} has already been published, so no new version has been published."
-      fi
+# 构建生产代码
+build_job:
+  stage: build
+  image: node:18-alpine
+  script:
+    - npm run build  # 执行构建，生成静态文件
+  artifacts:
+    paths:
+      - dist/  # 常见构建输出目录 (也可能是 build/ 或 out/)
+    expire_in: 1 week
+  only:
+    - main
+    - develop
+
+# 部署到测试环境
+deploy_staging:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client  # 安装SSH客户端
+    - mkdir -p ~/.ssh
+    - eval $(ssh-agent -s)
+    - echo "$STAGING_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan $STAGING_SERVER_IP >> ~/.ssh/known_hosts
+  script:
+    # 使用rsync或scp同步构建文件到服务器
+    - scp -r dist/* user@$STAGING_SERVER_IP:/var/www/staging/
+  environment:
+    name: staging
+    url: http://staging.yourdomain.com
+  only:
+    - develop
+  when: manual  # 可选：手动触发
+
+# 部署到生产环境
+deploy_production:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - eval $(ssh-agent -s)
+    - echo "$PRODUCTION_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts
+  script:
+    - scp -r dist/* user@$PRODUCTION_SERVER_IP:/var/www/production/
+  environment:
+    name: production
+    url: https://yourdomain.com
+  only:
+    - main
+  when: manual  # 生产环境建议手动触发
