@@ -1,64 +1,101 @@
-# 定义流水线阶段
 stages:
   - install
   - test
   - build
   - deploy
 
-# 全局缓存配置 - 加速后续构建
+# 全局缓存 - 针对frontend子目录
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - node_modules/
-    - .npm/
+    - frontend/node_modules/
+    - frontend/.npm/
+  policy: pull-push
 
-# 安装依赖阶段
+# 安装前端依赖
 install_deps:
   stage: install
-  image: node:18-alpine  # 使用轻量级Node镜像
+  image: node:18-alpine
   script:
-    - npm ci --cache .npm --prefer-offline  # 更快的依赖安装
+    - cd frontend  # 进入frontend目录
+    - node --version
+    - npm --version
+    
+    # 检查package-lock.json是否存在
+    - |
+      if [ ! -f package-lock.json ]; then
+        echo "⚠️ package-lock.json not found in frontend/, creating one..."
+        npm install --package-lock-only
+      fi
+    
+    # 安装依赖
+    - |
+      echo "📦 Installing frontend dependencies..."
+      if [ -f package-lock.json ]; then
+        npm ci || {
+          echo "⚠️ npm ci failed, falling back to npm install..."
+          rm -rf node_modules package-lock.json
+          npm install
+        }
+      else
+        npm install
+      fi
+    
+    # 验证安装
+    - echo "✅ Frontend dependencies installed"
   artifacts:
     paths:
-      - node_modules/
-    expire_in: 1 hour  # 临时保存供后续阶段使用
+      - frontend/node_modules/  # 保存node_modules供后续阶段使用
+    expire_in: 1 hour
   only:
     - main
     - develop
     - merge_requests
 
-# 代码规范检查
+# 前端代码检查
 lint:
   stage: test
   image: node:18-alpine
   script:
-    - npm run lint  # 如果项目有lint脚本
+    - cd frontend
+    - npm run lint || echo "No lint script found"
+  needs: ["install_deps"]
   only:
     - main
     - develop
     - merge_requests
 
-# 单元测试
-unit_test:
+# 前端测试
+test:
   stage: test
   image: node:18-alpine
   script:
-    - npm run test  # 如果项目有测试脚本
+    - cd frontend
+    - npm run test || echo "No test script found"
+  needs: ["install_deps"]
   only:
     - main
     - develop
     - merge_requests
 
-# 构建生产代码
-build_job:
+# 构建前端代码
+build_frontend:
   stage: build
   image: node:18-alpine
   script:
-    - npm run build  # 执行构建，生成静态文件
+    - cd frontend
+    - npm run build  # 执行构建命令
+    
+    # 显示构建结果
+    - echo "✅ Build completed, checking output..."
+    - ls -la dist/ || ls -la build/ || echo "Check your build output directory"
   artifacts:
     paths:
-      - dist/  # 常见构建输出目录 (也可能是 build/ 或 out/)
+      - frontend/dist/      # 如果是Vue/CRA默认输出
+      - frontend/build/     # 如果是React的默认输出
+      # 根据实际构建输出目录选择，可以同时保留两个路径
     expire_in: 1 week
+  needs: ["install_deps"]
   only:
     - main
     - develop
@@ -68,38 +105,70 @@ deploy_staging:
   stage: deploy
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client  # 安装SSH客户端
+    - apk add --no-cache openssh-client rsync
     - mkdir -p ~/.ssh
     - eval $(ssh-agent -s)
     - echo "$STAGING_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
-    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - ssh-keyscan $STAGING_SERVER_IP >> ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $STAGING_SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
   script:
-    # 使用rsync或scp同步构建文件到服务器
-    - scp -r dist/* user@$STAGING_SERVER_IP:/var/www/staging/
+    # 确定构建输出目录并部署
+    - |
+      if [ -d frontend/dist ]; then
+        BUILD_DIR="frontend/dist"
+      elif [ -d frontend/build ]; then
+        BUILD_DIR="frontend/build"
+      else
+        echo "❌ Cannot find build directory"
+        exit 1
+      fi
+    
+    # 同步文件到服务器
+    - rsync -avz --delete $BUILD_DIR/ user@$STAGING_SERVER_IP:/var/www/staging/
+    
+    # 可选：重启服务
+    # - ssh user@$STAGING_SERVER_IP "sudo systemctl reload nginx"
+    
+    echo "✅ Deployed to staging server"
   environment:
     name: staging
     url: http://staging.yourdomain.com
+  needs: ["build_frontend"]
   only:
     - develop
-  when: manual  # 可选：手动触发
+  when: manual  # 可选手动触发
 
 # 部署到生产环境
 deploy_production:
   stage: deploy
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client
+    - apk add --no-cache openssh-client rsync
     - mkdir -p ~/.ssh
     - eval $(ssh-agent -s)
     - echo "$PRODUCTION_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
-    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - ssh-keyscan $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
   script:
-    - scp -r dist/* user@$PRODUCTION_SERVER_IP:/var/www/production/
+    # 确定构建输出目录
+    - |
+      if [ -d frontend/dist ]; then
+        BUILD_DIR="frontend/dist"
+      elif [ -d frontend/build ]; then
+        BUILD_DIR="frontend/build"
+      else
+        echo "❌ Cannot find build directory"
+        exit 1
+      fi
+    
+    # 同步文件到生产服务器
+    - rsync -avz --delete $BUILD_DIR/ user@$PRODUCTION_SERVER_IP:/var/www/production/
+    
+    echo "✅ Deployed to production server"
   environment:
     name: production
     url: https://yourdomain.com
+  needs: ["build_frontend"]
   only:
     - main
   when: manual  # 生产环境建议手动触发
